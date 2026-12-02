@@ -137,11 +137,20 @@ function LegalSectionBlock({ section }) {
         <ul className="mt-4 space-y-2.5">
           {section.list.map((item) => (
             <li
-              key={item}
+              key={typeof item === 'string' ? item : item.label + item.text}
               className="flex gap-3 text-sm leading-7 text-[#64748B] sm:text-base"
             >
               <span className="mt-2 size-1.5 shrink-0 rounded-full bg-btn-primary" />
-              <span>{item}</span>
+              <span>
+                {typeof item === 'string' ? (
+                  item
+                ) : (
+                  <>
+                    <span className="font-semibold text-[#111827]">{item.label}</span>{' '}
+                    {item.text}
+                  </>
+                )}
+              </span>
             </li>
           ))}
         </ul>
@@ -150,20 +159,78 @@ function LegalSectionBlock({ section }) {
       {section.subsections?.map((subsection) => (
         <div key={subsection.title} className="mt-6">
           <h3 className="text-base font-semibold text-[#111827]">{subsection.title}</h3>
+          {subsection.paragraphs?.map((paragraph) => (
+            <p key={paragraph} className="mt-3 text-sm leading-7 text-[#64748B] sm:text-base">
+              {paragraph}
+            </p>
+          ))}
           {subsection.list ? (
             <ul className="mt-3 space-y-2.5">
               {subsection.list.map((item) => (
                 <li
-                  key={item}
+                  key={typeof item === 'string' ? item : item.label + item.text}
                   className="flex gap-3 text-sm leading-7 text-[#64748B] sm:text-base"
                 >
                   <span className="mt-2 size-1.5 shrink-0 rounded-full bg-[#CBD5E1]" />
-                  <span>{item}</span>
+                  <span>
+                    {typeof item === 'string' ? (
+                      item
+                    ) : (
+                      <>
+                        <span className="font-semibold text-[#111827]">{item.label}</span>{' '}
+                        {item.text}
+                      </>
+                    )}
+                  </span>
                 </li>
               ))}
             </ul>
           ) : null}
+          {subsection.links?.map((link) => (
+            <p key={link.href} className="mt-3 text-sm leading-7 text-[#64748B] sm:text-base">
+              {link.prefix ? <span>{link.prefix} </span> : null}
+              {link.label ? (
+                <span className="font-semibold text-[#111827]">{link.label}: </span>
+              ) : null}
+              <a
+                href={link.href}
+                target={link.href.startsWith('http') ? '_blank' : undefined}
+                rel={link.href.startsWith('http') ? 'noopener noreferrer' : undefined}
+                className="text-btn-primary underline-offset-2 hover:underline"
+              >
+                {link.text}
+              </a>
+            </p>
+          ))}
+          {subsection.closingParagraphs?.map((paragraph) => (
+            <p key={paragraph} className="mt-3 text-sm leading-7 text-[#64748B] sm:text-base">
+              {paragraph}
+            </p>
+          ))}
         </div>
+      ))}
+
+      {section.links?.map((link) => (
+        <p key={link.href} className="mt-2 text-sm leading-7 text-[#64748B] sm:text-base">
+          {link.prefix ? <span>{link.prefix} </span> : null}
+          {link.label ? (
+            <span className="font-semibold text-[#111827]">{link.label}: </span>
+          ) : null}
+          <a
+            href={link.href}
+            target={link.href.startsWith('http') ? '_blank' : undefined}
+            rel={link.href.startsWith('http') ? 'noopener noreferrer' : undefined}
+            className="text-btn-primary underline-offset-2 hover:underline"
+          >
+            {link.text}
+          </a>
+        </p>
+      ))}
+
+      {section.closingParagraphs?.map((paragraph) => (
+        <p key={paragraph} className="mt-4 text-sm leading-7 text-[#64748B] sm:text-base">
+          {paragraph}
+        </p>
       ))}
 
       {section.table ? <LegalTable table={section.table} /> : null}

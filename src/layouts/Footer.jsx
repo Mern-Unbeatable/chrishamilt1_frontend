@@ -24,25 +24,8 @@ const TRADESMAN_LINKS = [
 
 const LEGAL_LINKS = [
   { label: 'Privacy Policy', to: '/privacy-policy' },
-  { label: 'Terms of Service', to: '/terms-of-service' },
+  { label: 'Terms & Conditions', to: '/terms-of-service' },
   { label: 'Cookie Policy', to: '/cookie-policy' },
-]
-
-const CONTACT_ITEMS = [
-  {
-    icon: MapPin,
-    text: '2 enterprise house, barking, London IG11 0JZ, United Kingdom',
-  },
-  {
-    icon: Phone,
-    text: '07392225536',
-    href: 'tel:07392225536',
-  },
-  {
-    icon: Mail,
-    text: 'admin@tradersinloop.co.uk',
-    href: 'mailto:admin@tradersinloop.co.uk',
-  },
 ]
 
 const SOCIAL_LINKS = [

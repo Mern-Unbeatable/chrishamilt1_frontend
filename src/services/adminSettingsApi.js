@@ -2,7 +2,7 @@ import { apiRequest } from '@/auth/apiClient'
 import { getAccessToken } from '@/auth/authService'
 
 export const DEFAULT_CONTACT_SETTINGS = {
-  address: '1 enterprise house, barkering, London IG11 0JZ, United Kingdom',
+  address: '124 City Road, London EC1V 2NX, United Kingdom',
   phone: '07392255366',
   email: 'admin@tradersinloop.co.uk',
   updatedAt: null,

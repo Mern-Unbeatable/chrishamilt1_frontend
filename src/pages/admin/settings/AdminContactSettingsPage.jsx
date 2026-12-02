@@ -181,7 +181,7 @@ export default function AdminContactSettingsPage() {
                         required
                         value={form.address}
                         onChange={handleChange('address')}
-                        placeholder="e.g. 1 enterprise house, barkering, London IG11 0JZ, United Kingdom"
+                        placeholder="e.g. 124 City Road, London EC1V 2NX, United Kingdom"
                         className="w-full rounded-lg border border-[#E5E7EB] bg-white pt-2.5 pr-4 pb-2.5 pl-9 text-sm text-[#111827] outline-none transition-colors placeholder:text-[#94A3B8] focus:border-btn-primary focus:ring-2 focus:ring-btn-primary/15"
                       />
                     </div>
