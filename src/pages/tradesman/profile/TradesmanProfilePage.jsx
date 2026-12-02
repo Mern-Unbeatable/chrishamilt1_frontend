@@ -5,6 +5,7 @@ import {
   mapApiUserToProfile,
 } from '@/auth/authService'
 import { useAuth } from '@/auth/AuthProvider'
+import PortfolioSection from '@/components/forms/PortfolioSection'
 import ProfileSettings from '@/components/forms/ProfileSettings/ProfileSettings'
 import { DEMO_TRADESMAN_PROFILE } from '@/data/demoData'
 import { showApiErrorFromError } from '@/helpers/showAppAlert'
@@ -94,16 +95,24 @@ export default function TradesmanProfilePage() {
   }
 
   return (
-    <ProfileSettings
-      role="tradesman"
-      value={profile}
-      onChange={setProfile}
-      passwordMode={useApi ? 'full' : undefined}
-      onUpdateProfile={handleUpdateProfile}
-      onUploadAvatar={handleUploadAvatar}
-      onChangePassword={(passwords) =>
-        submitPasswordChange(passwords, { requireCurrent: useApi })
-      }
-    />
+    <div className="space-y-6">
+      <ProfileSettings
+        role="tradesman"
+        value={profile}
+        onChange={setProfile}
+        passwordMode={useApi ? 'full' : undefined}
+        onUpdateProfile={handleUpdateProfile}
+        onUploadAvatar={handleUploadAvatar}
+        onChangePassword={(passwords) =>
+          submitPasswordChange(passwords, { requireCurrent: useApi })
+        }
+      />
+
+      <PortfolioSection
+        editable
+        forSelf
+        description="Upload photos of your completed jobs so customers can review your work before hiring."
+      />
+    </div>
   )
 }

@@ -805,6 +805,29 @@ export const DEMO_TRADESMAN_PROFILE = {
   avatarUrl: null,
 }
 
+export const DEMO_TRADESMAN_PORTFOLIO = [
+  {
+    id: 'portfolio-1',
+    url: 'https://images.unsplash.com/photo-1552321554-5fefe8c9ef14?auto=format&fit=crop&w=800&q=80',
+    alt: 'Completed bathroom renovation',
+  },
+  {
+    id: 'portfolio-2',
+    url: 'https://images.unsplash.com/photo-1584622650111-993a426fbf0a?auto=format&fit=crop&w=800&q=80',
+    alt: 'Bathroom sink finish',
+  },
+  {
+    id: 'portfolio-3',
+    url: 'https://images.unsplash.com/photo-1600566753190-17f0baa2a6c3?auto=format&fit=crop&w=800&q=80',
+    alt: 'Walk-in shower installation',
+  },
+  {
+    id: 'portfolio-4',
+    url: 'https://images.unsplash.com/photo-1484154218962-a197022b5858?auto=format&fit=crop&w=800&q=80',
+    alt: 'Kitchen plumbing project',
+  },
+]
+
 export const DEMO_ADMIN_PROFILE = {
   displayName: 'Chowdhury Group Of Industries',
   displayEmail: 'chowdhury@gmail.com',

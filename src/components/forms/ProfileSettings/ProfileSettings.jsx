@@ -30,7 +30,7 @@ const ROLE_CONFIG = {
     showTokenBalance: true,
     showWarehouses: false,
     passwordMode: 'simple',
-    passwordInSeparateCard: false,
+    passwordInSeparateCard: true,
     profileActionsAlign: 'end',
     passwordActionsAlign: 'end',
   },
@@ -45,7 +45,7 @@ const ROLE_CONFIG = {
     showTokenBalance: false,
     showWarehouses: false,
     passwordMode: 'full',
-    passwordInSeparateCard: false,
+    passwordInSeparateCard: true,
     profileActionsAlign: 'end',
     passwordActionsAlign: 'end',
   },
@@ -763,7 +763,7 @@ export default function ProfileSettings({
     </Card>
   )
 
-  const passwordCardUser = (
+  const passwordCard = (
     <Card>
       <CardHeader>Change password</CardHeader>
       <div className="space-y-4 p-5 sm:p-6">
@@ -774,6 +774,23 @@ export default function ProfileSettings({
           </PrimaryButton>
         </div>
       </div>
+    </Card>
+  )
+
+  const dashboardProfileCard = (
+    <Card className="p-5 sm:p-8">
+      <AvatarHeader
+        form={form}
+        showUpload={cfg.showAvatarUpload}
+        showTokenBalance={cfg.showTokenBalance}
+        fileRef={fileRef}
+        fileInputId={fileInputId}
+        onPick={handleAvatarPick}
+        uploading={uploadingAvatar}
+      />
+      <div className="mt-8">{accountFieldsDashboard}</div>
+      {/* {warehouseSection} */}
+      {!cfg.passwordInSeparateCard ? passwordSectionInline : null}
     </Card>
   )
 
@@ -791,23 +808,13 @@ export default function ProfileSettings({
       {cfg.layout === 'account' ? (
         <div className="space-y-6">
           {accountCardUser}
-          {cfg.passwordInSeparateCard ? passwordCardUser : null}
+          {cfg.passwordInSeparateCard ? passwordCard : null}
         </div>
       ) : (
-        <Card className="p-5 sm:p-8">
-          <AvatarHeader
-            form={form}
-            showUpload={cfg.showAvatarUpload}
-            showTokenBalance={cfg.showTokenBalance}
-            fileRef={fileRef}
-            fileInputId={fileInputId}
-            onPick={handleAvatarPick}
-            uploading={uploadingAvatar}
-          />
-          <div className="mt-8">{accountFieldsDashboard}</div>
-          {/* {warehouseSection} */}
-          {passwordSectionInline}
-        </Card>
+        <div className="space-y-6">
+          {dashboardProfileCard}
+          {cfg.passwordInSeparateCard ? passwordCard : null}
+        </div>
       )}
     </div>
   )
