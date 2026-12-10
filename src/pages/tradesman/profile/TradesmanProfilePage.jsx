@@ -5,6 +5,7 @@ import {
   mapApiUserToProfile,
 } from '@/auth/authService'
 import { useAuth } from '@/auth/AuthProvider'
+import BadgesSection from '@/components/forms/BadgesSection'
 import PortfolioSection from '@/components/forms/PortfolioSection'
 import ProfileSettings from '@/components/forms/ProfileSettings/ProfileSettings'
 import { DEMO_TRADESMAN_PROFILE } from '@/data/demoData'
@@ -106,6 +107,11 @@ export default function TradesmanProfilePage() {
         onChangePassword={(passwords) =>
           submitPasswordChange(passwords, { requireCurrent: useApi })
         }
+      />
+
+      <BadgesSection
+        editable
+        description="Select your trade accreditations. Logos are added automatically — no image upload needed."
       />
 
       <PortfolioSection
