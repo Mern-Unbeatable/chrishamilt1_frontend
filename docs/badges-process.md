@@ -86,10 +86,39 @@ When backend is ready, these APIs should exist:
 
 ---
 
+## Admin badge upload (frontend done)
+
+Admin can upload badges for a tradesman from:
+
+`/admin/tradesmen/:id`
+
+### Admin flow
+
+1. Open tradesman details
+2. Open **Badges** section
+3. Click **Upload badge**
+4. Enter **badge name**
+5. Upload **badge image**
+6. Save — badge shows for that tradesman
+7. Admin can remove badges later
+
+### Admin frontend files
+
+- `src/pages/admin/tradesmen/sections/AdminTradesmanBadgesPanel.jsx`
+- `src/services/adminTradesmanBadgesApi.js`
+
+### Admin backend APIs needed
+
+- `GET /api/admin/tradesmen/:id/badges`
+- `POST /api/admin/tradesmen/:id/badges` (multipart: `name`, `image`)
+- `DELETE /api/admin/tradesmen/:id/badges/:badgeId`
+
+Until APIs are ready, admin uploads are stored in localStorage.
+
 ## Where badges will also show (next)
 
 1. Customer Quote cards / Quote details
-2. Admin tradesman details page (view only, optional)
+2. Sync admin-uploaded badges to tradesman profile public view
 
 ---
 

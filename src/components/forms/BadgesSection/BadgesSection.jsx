@@ -1,12 +1,12 @@
 import { useEffect, useMemo, useState } from 'react'
 import { Award, Check, Plus, Trash2, X } from 'lucide-react'
 import { cn } from '@/helpers/cn'
-import { BADGE_OPTIONS } from '@/data/badgesData'
 import {
   showConfirmAlert,
   showErrorAlert,
   showSuccessAlert,
 } from '@/helpers/showAppAlert'
+import { fetchBadgeCatalog } from '@/services/adminBadgesApi'
 import {
   fetchTradesmanBadges,
   mapBadgesForDisplay,
@@ -38,7 +38,7 @@ function EmptyBadges({ editable, onAdd }) {
   )
 }
 
-function BadgePickerModal({ open, selectedIds, onClose, onSave, saving }) {
+function BadgePickerModal({ open, options, selectedIds, onClose, onSave, saving }) {
   const [draftIds, setDraftIds] = useState(selectedIds)
   const [query, setQuery] = useState('')
 
@@ -59,12 +59,12 @@ function BadgePickerModal({ open, selectedIds, onClose, onSave, saving }) {
 
   const filteredOptions = useMemo(() => {
     const value = query.trim().toLowerCase()
-    if (!value) return BADGE_OPTIONS
-    return BADGE_OPTIONS.filter(
+    if (!value) return options
+    return options.filter(
       (item) =>
         item.name.toLowerCase().includes(value) || item.id.toLowerCase().includes(value),
     )
-  }, [query])
+  }, [options, query])
 
   if (!open) return null
 
@@ -198,6 +198,7 @@ export default function BadgesSection({
   description = 'Select your trade accreditations. Logos are shown automatically.',
 }) {
   const [badges, setBadges] = useState([])
+  const [catalog, setCatalog] = useState([])
   const [loading, setLoading] = useState(true)
   const [pickerOpen, setPickerOpen] = useState(false)
   const [saving, setSaving] = useState(false)
@@ -211,8 +212,14 @@ export default function BadgesSection({
     async function loadBadges() {
       setLoading(true)
       try {
-        const items = await fetchTradesmanBadges({ forSelf: true })
-        if (!cancelled) setBadges(items)
+        const [items, options] = await Promise.all([
+          fetchTradesmanBadges({ forSelf: true }),
+          fetchBadgeCatalog(),
+        ])
+        if (!cancelled) {
+          setBadges(items)
+          setCatalog(options)
+        }
       } catch (error) {
         if (!cancelled) {
           setBadges([])
@@ -345,6 +352,7 @@ export default function BadgesSection({
       {editable ? (
         <BadgePickerModal
           open={pickerOpen}
+          options={catalog}
           selectedIds={selectedIds}
           onClose={() => {
             if (!saving) setPickerOpen(false)

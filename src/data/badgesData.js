@@ -20,8 +20,28 @@ import achilles from '@/assets/badges/achilles.png'
 import cpa from '@/assets/badges/cpa.png'
 import ssip from '@/assets/badges/ssip.png'
 
+const ADMIN_CATALOG_KEY = 'tradetrust_admin_badge_catalog'
+
+function readAdminCatalog() {
+  try {
+    const raw = localStorage.getItem(ADMIN_CATALOG_KEY)
+    if (!raw) return []
+    const parsed = JSON.parse(raw)
+    if (!Array.isArray(parsed)) return []
+    return parsed
+      .map((item) => ({
+        id: String(item.id ?? ''),
+        name: String(item.name ?? '').trim(),
+        image: item.image || item.imageUrl || item.url || item.src || '',
+      }))
+      .filter((item) => item.id && item.name && item.image)
+  } catch {
+    return []
+  }
+}
+
 /**
- * Fixed badge options. Tradesmen select by name — logo is attached automatically.
+ * Starter badge options. Admin uploads become the live catalog; these are fallback.
  */
 export const BADGE_OPTIONS = [
   { id: 'gas-safe', name: 'Gas Safe Register', image: gasSafe },
@@ -48,7 +68,13 @@ export const BADGE_OPTIONS = [
 ]
 
 export function getBadgeOption(badgeId) {
-  return BADGE_OPTIONS.find((item) => item.id === badgeId) ?? null
+  if (!badgeId) return null
+  const id = String(badgeId)
+  return (
+    BADGE_OPTIONS.find((item) => item.id === id) ||
+    readAdminCatalog().find((item) => item.id === id) ||
+    null
+  )
 }
 
 export function resolveBadgeDisplay(badge) {

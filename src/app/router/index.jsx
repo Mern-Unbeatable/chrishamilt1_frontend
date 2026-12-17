@@ -44,6 +44,7 @@ import AdminJobsPage from '@/pages/admin/jobs/AdminJobsPage'
 import AdminJobDetailsPage from '@/pages/admin/jobs/AdminJobDetailsPage'
 import AdminJobQuotesPage from '@/pages/admin/jobs/AdminJobQuotesPage'
 import AdminCategoriesPage from '@/pages/admin/categories/AdminCategoriesPage'
+import AdminBadgesPage from '@/pages/admin/badges/AdminBadgesPage'
 import AdminTokenManagementPage from '@/pages/admin/tokens/AdminTokenManagementPage'
 import AdminDashboardPage from '@/pages/admin/dashboard/AdminDashboardPage'
 import AdminSettingsPage from '@/pages/admin/settings/AdminSettingsPage'
@@ -165,6 +166,7 @@ export const router = createBrowserRouter([
               { path: 'jobs/:jobId', element: <AdminJobDetailsPage /> },
               { path: 'jobs/:jobId/quotes', element: <AdminJobQuotesPage /> },
               { path: 'categories', element: <AdminCategoriesPage /> },
+              { path: 'badges', element: <AdminBadgesPage /> },
               { path: 'tokens', element: <AdminTokenManagementPage /> },
               { path: 'settings', element: <AdminContactSettingsPage /> },
               { path: 'profile', element: <AdminSettingsPage /> },

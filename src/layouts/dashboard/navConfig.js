@@ -1,4 +1,5 @@
 import {
+  Award,
   Briefcase,
   Coins,
   Grid3x3,
@@ -35,6 +36,7 @@ export const ADMIN_NAV = [
   { label: 'Admins', to: '/admin/admins', icon: ShieldCheck },
   { label: 'Jobs', to: '/admin/jobs', icon: CalendarCheck },
   { label: 'Categories', to: '/admin/categories', icon: Grid3x3 },
+  { label: 'Badges', to: '/admin/badges', icon: Award },
   { label: 'Token management', to: '/admin/tokens', icon: Coins },
   { label: 'Settings', to: '/admin/settings', icon: Settings },
   { label: 'My Profile', to: '/admin/profile', icon: User },
