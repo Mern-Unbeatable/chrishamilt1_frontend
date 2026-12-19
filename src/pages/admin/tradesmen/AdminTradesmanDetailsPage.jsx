@@ -10,6 +10,7 @@ import AdminTradesmanProfileHeader, {
   AdminTradesmanBackLink,
 } from '@/pages/admin/tradesmen/sections/AdminTradesmanProfileHeader'
 import AdminTradesmanReviewsPanel from '@/pages/admin/tradesmen/sections/AdminTradesmanReviewsPanel'
+import PortfolioSection from '@/components/forms/PortfolioSection'
 import AdminTradesmanTokenCard from '@/pages/admin/tradesmen/sections/AdminTradesmanTokenCard'
 import {
   fetchAdminTradesmanDetail,
@@ -200,6 +201,13 @@ export default function AdminTradesmanDetailsPage() {
 
         <AdminTradesmanReviewsPanel reviews={tradesman.reviews} />
       </div>
+
+      <PortfolioSection
+        editable={false}
+        tradesmanId={tradesmanId}
+        title="Portfolio"
+        description="Public photos this tradesman has uploaded."
+      />
     </div>
   )
 }

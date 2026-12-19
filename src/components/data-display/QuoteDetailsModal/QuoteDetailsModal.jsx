@@ -3,10 +3,12 @@ import { createPortal } from 'react-dom'
 import { Check, MessageCircle, Star, X, XCircle } from 'lucide-react'
 import { cn } from '@/helpers/cn'
 import { fetchTradesmanPublicReviews } from '@/services/tradesmanReviewsApi'
+import PortfolioSection from '@/components/forms/PortfolioSection'
 
 const TABS = [
   { id: 'overview', label: 'Overview' },
   { id: 'proposal', label: 'Proposal' },
+  { id: 'portfolio', label: 'Portfolio' },
   { id: 'reviews', label: 'Reviews' },
 ]
 
@@ -393,6 +395,21 @@ export default function QuoteDetailsModal({
         <div className="flex-1 overflow-y-auto px-4 py-5 sm:px-6">
           {activeTab === 'overview' ? <OverviewTab quote={quote} /> : null}
           {activeTab === 'proposal' ? <ProposalTab quote={quote} /> : null}
+          {activeTab === 'portfolio' ? (
+            quote?.tradesman?.id ? (
+              <PortfolioSection
+                editable={false}
+                tradesmanId={quote.tradesman.id}
+                title="Portfolio"
+                description="Photos of completed work from this tradesman."
+                className="border-0 shadow-none"
+              />
+            ) : (
+              <p className="py-8 text-center text-sm text-[#64748B]">
+                No portfolio available for this tradesman.
+              </p>
+            )
+          ) : null}
           {activeTab === 'reviews' ? (
             <ReviewsTab
               reviews={reviews}

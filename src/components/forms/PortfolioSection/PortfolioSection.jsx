@@ -84,12 +84,10 @@ export default function PortfolioSection({
         if (!cancelled) {
           setPhotos([])
           // 404 = API not implemented yet; keep empty state without blocking the page.
-          if (error?.status !== 404) {
-            await showErrorAlert({
-              title: 'Unable to load portfolio',
-              text: error?.message || 'Please try again.',
-            })
-          }
+          await showErrorAlert({
+            title: 'Unable to load portfolio',
+            text: error?.message || 'Please try again.',
+          })
         }
       } finally {
         if (!cancelled) setLoading(false)
@@ -128,7 +126,7 @@ export default function PortfolioSection({
     setUploading(true)
     try {
       const uploaded = await uploadTradesmanPortfolioPhotos(validation.files)
-      setPhotos((current) => [...uploaded, ...current].slice(0, PORTFOLIO_LIMITS.maxImages))
+      setPhotos(uploaded.slice(0, PORTFOLIO_LIMITS.maxImages))
       await showSuccessAlert({
         title: 'Photos uploaded',
         text:

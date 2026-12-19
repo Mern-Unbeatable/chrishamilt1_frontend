@@ -17,17 +17,26 @@ function isPortfolioApiEnabled() {
   return Boolean(AUTH_CONFIG.apiBaseUrl) && !AUTH_CONFIG.useDemoAuth
 }
 
+function resolveImageUrl(image) {
+  if (!image) return ''
+  if (/^(https?:|blob:|data:)/i.test(image)) return image
+  const base = AUTH_CONFIG.apiBaseUrl.replace(/\/$/, '')
+  const path = image.startsWith('/') ? image : `/${image}`
+  return `${base}${path}`
+}
+
 function normalizePortfolioItem(item, index = 0) {
   if (!item) return null
 
   const id = String(item.id ?? item._id ?? `portfolio-${index}`)
-  const url = item.url || item.imageUrl || item.src || item.path || ''
+  const url = resolveImageUrl(item.url || item.imageUrl || item.image || item.src || item.path || '')
   if (!url) return null
 
   return {
     id,
     url,
     alt: item.alt || item.caption || item.title || 'Portfolio photo',
+    createdAt: item.createdAt || item.created_at || null,
   }
 }
 
@@ -82,20 +91,15 @@ export async function fetchTradesmanPortfolio({ tradesmanId, forSelf = false } =
     return DEMO_TRADESMAN_PORTFOLIO.map((item) => ({ ...item }))
   }
 
-  // Own profile uses the self endpoint. Public/admin views can pass tradesmanId.
   const path =
     !forSelf && tradesmanId
-      ? `/api/tradesman/portfolio/${encodeURIComponent(tradesmanId)}`
+      ? `/api/portfolio/${encodeURIComponent(tradesmanId)}`
       : '/api/tradesman/portfolio'
 
-  try {
-    const payload = await apiRequest(path, { token: getAccessToken() })
-    return normalizePortfolioList(payload)
-  } catch (error) {
-    // Backend portfolio routes are not ready yet — treat as empty portfolio.
-    if (error?.status === 404) return []
-    throw error
-  }
+  const payload = await apiRequest(path, {
+    token: forSelf || !tradesmanId ? getAccessToken() : getAccessToken() || undefined,
+  })
+  return normalizePortfolioList(payload)
 }
 
 export async function uploadTradesmanPortfolioPhotos(files = []) {
@@ -110,34 +114,18 @@ export async function uploadTradesmanPortfolioPhotos(files = []) {
     }))
   }
 
-  const localUploads = () =>
-    incoming.map((file, index) => ({
-      id: `local-${Date.now()}-${index}`,
-      url: URL.createObjectURL(file),
-      alt: file.name,
-      local: true,
-    }))
+  const formData = new FormData()
+  incoming.forEach((file) => {
+    formData.append('images', file)
+  })
 
-  try {
-    const formData = new FormData()
-    incoming.forEach((file) => {
-      formData.append('images', file)
-    })
+  const payload = await apiRequest('/api/tradesman/portfolio', {
+    method: 'POST',
+    body: formData,
+    token: getAccessToken(),
+  })
 
-    const payload = await apiRequest('/api/tradesman/portfolio', {
-      method: 'POST',
-      body: formData,
-      token: getAccessToken(),
-    })
-
-    const uploaded = normalizePortfolioList(payload)
-    if (uploaded.length) return uploaded
-    return localUploads()
-  } catch (error) {
-    // Keep UI usable until backend portfolio upload is ready.
-    if (error?.status === 404) return localUploads()
-    throw error
-  }
+  return normalizePortfolioList(payload)
 }
 
 export async function deleteTradesmanPortfolioPhoto(photoId) {
@@ -147,14 +135,10 @@ export async function deleteTradesmanPortfolioPhoto(photoId) {
     return true
   }
 
-  try {
-    await apiRequest(`/api/tradesman/portfolio/${encodeURIComponent(photoId)}`, {
-      method: 'DELETE',
-      token: getAccessToken(),
-    })
-  } catch (error) {
-    if (error?.status !== 404) throw error
-  }
+  await apiRequest(`/api/tradesman/portfolio/${encodeURIComponent(photoId)}`, {
+    method: 'DELETE',
+    token: getAccessToken(),
+  })
 
   return true
 }
