@@ -1,7 +1,6 @@
 import { AUTH_CONFIG } from '@/auth/authConfig'
 import { apiRequest } from '@/auth/apiClient'
 import { getAccessToken } from '@/auth/authService'
-import { BADGE_OPTIONS } from '@/data/badgesData'
 
 const STORAGE_KEY = 'tradetrust_admin_badge_catalog'
 const MAX_FILE_SIZE_BYTES = 5 * 1024 * 1024
@@ -83,19 +82,6 @@ export function validateAdminBadgeUpload({ name, file, requireFile = true }) {
   return { ok: true }
 }
 
-/** Badge options for tradesman select UI */
-export async function fetchBadgeCatalog() {
-  const uploaded = await fetchAdminBadges()
-  if (uploaded.length) return uploaded
-
-  // Fallback starter options until admin uploads real badges
-  return BADGE_OPTIONS.map((item) => ({
-    id: item.id,
-    name: item.name,
-    image: item.image,
-  }))
-}
-
 export async function fetchAdminBadges() {
   if (!isApiEnabled()) {
     return readLocalCatalog().map(normalizeBadge).filter(Boolean)
@@ -173,7 +159,18 @@ export async function updateAdminBadge(badgeId, { name, file }) {
     throw error
   }
 
-  const validation = validateAdminBadgeUpload({ name, file, requireFile: false })
+  const trimmedName = name?.trim?.() || ''
+  if (!trimmedName && !file) {
+    const error = new Error('Provide a name or image to update.')
+    error.status = 400
+    throw error
+  }
+
+  const validation = validateAdminBadgeUpload({
+    name: trimmedName || 'Badge',
+    file,
+    requireFile: false,
+  })
   if (!validation.ok) {
     const error = new Error(validation.message)
     error.status = 400
@@ -182,61 +179,44 @@ export async function updateAdminBadge(badgeId, { name, file }) {
 
   const current = readLocalCatalog()
   const existing = current.find((item) => item.id === badgeId)
-  const nextImage = file ? URL.createObjectURL(file) : existing?.image || ''
-
-  if (!nextImage) {
-    const error = new Error('Please upload a badge image.')
-    error.status = 400
-    throw error
-  }
-
-  const localBadge = {
-    id: badgeId,
-    name: name.trim(),
-    image: nextImage,
-    createdAt: existing?.createdAt || new Date().toISOString(),
-    local: existing?.local || Boolean(file) || String(badgeId).startsWith('badge-'),
-  }
 
   if (!isApiEnabled() || String(badgeId).startsWith('badge-')) {
-    if (file && existing?.local && existing.image?.startsWith('blob:')) {
+    if (!existing) {
+      const error = new Error('Badge not found.')
+      error.status = 404
+      throw error
+    }
+    if (file && existing.image?.startsWith('blob:')) {
       URL.revokeObjectURL(existing.image)
     }
-    writeLocalCatalog(
-      current.map((item) => (item.id === badgeId ? { ...item, ...localBadge } : item)),
-    )
+    const localBadge = {
+      ...existing,
+      name: trimmedName || existing.name,
+      image: file ? URL.createObjectURL(file) : existing.image,
+    }
+    writeLocalCatalog(current.map((item) => (item.id === badgeId ? localBadge : item)))
     return localBadge
   }
 
-  try {
-    const formData = new FormData()
-    formData.append('name', name.trim())
-    if (file) formData.append('image', file)
+  const formData = new FormData()
+  if (trimmedName) formData.append('name', trimmedName)
+  if (file) formData.append('image', file)
 
-    const payload = await apiRequest(`/api/admin/badges/${encodeURIComponent(badgeId)}`, {
-      method: 'PUT',
-      body: formData,
-      token: getAccessToken(),
-    })
+  const payload = await apiRequest(`/api/admin/badges/${encodeURIComponent(badgeId)}`, {
+    method: 'PUT',
+    body: formData,
+    token: getAccessToken(),
+  })
 
-    const updated =
-      normalizeBadge(payload?.data?.badge || payload?.data || payload?.badge || payload) ||
-      localBadge
+  const updated = normalizeBadge(
+    payload?.data?.badge || payload?.data || payload?.badge || payload,
+  )
 
-    return updated
-  } catch (error) {
-    if (error?.status === 404) {
-      if (file && existing?.local && existing.image?.startsWith('blob:')) {
-        URL.revokeObjectURL(existing.image)
-      }
-      const next = existing
-        ? current.map((item) => (item.id === badgeId ? { ...item, ...localBadge } : item))
-        : [localBadge, ...current]
-      writeLocalCatalog(next)
-      return localBadge
-    }
-    throw error
+  if (!updated) {
+    throw new Error('Badge updated but the server response was empty.')
   }
+
+  return updated
 }
 
 export async function deleteAdminBadge(badgeId) {

@@ -6,8 +6,8 @@ import {
   showErrorAlert,
   showSuccessAlert,
 } from '@/helpers/showAppAlert'
-import { fetchBadgeCatalog } from '@/services/adminBadgesApi'
 import {
+  fetchBadgeCatalog,
   fetchTradesmanBadges,
   mapBadgesForDisplay,
   saveTradesmanBadges,
@@ -159,7 +159,11 @@ function BadgePickerModal({ open, options, selectedIds, onClose, onSave, saving 
           </div>
 
           {filteredOptions.length === 0 ? (
-            <p className="py-10 text-center text-sm text-[#64748B]">No badges match your search.</p>
+            <p className="py-10 text-center text-sm text-[#64748B]">
+              {options.length === 0
+                ? 'No badges are available yet. Ask an admin to upload the catalog.'
+                : 'No badges match your search.'}
+            </p>
           ) : null}
         </div>
 
@@ -212,23 +216,31 @@ export default function BadgesSection({
     async function loadBadges() {
       setLoading(true)
       try {
-        const [items, options] = await Promise.all([
-          fetchTradesmanBadges({ forSelf: true }),
+        const [itemsResult, catalogResult] = await Promise.allSettled([
+          fetchTradesmanBadges(),
           fetchBadgeCatalog(),
         ])
-        if (!cancelled) {
-          setBadges(items)
-          setCatalog(options)
-        }
-      } catch (error) {
-        if (!cancelled) {
+
+        if (cancelled) return
+
+        if (itemsResult.status === 'fulfilled') {
+          setBadges(itemsResult.value)
+        } else {
           setBadges([])
-          if (error?.status !== 404) {
-            await showErrorAlert({
-              title: 'Unable to load badges',
-              text: error?.message || 'Please try again.',
-            })
-          }
+          await showErrorAlert({
+            title: 'Unable to load badges',
+            text: itemsResult.reason?.message || 'Please try again.',
+          })
+        }
+
+        if (catalogResult.status === 'fulfilled') {
+          setCatalog(catalogResult.value)
+        } else {
+          setCatalog([])
+          await showErrorAlert({
+            title: 'Unable to load badge catalog',
+            text: catalogResult.reason?.message || 'Please try again.',
+          })
         }
       } finally {
         if (!cancelled) setLoading(false)

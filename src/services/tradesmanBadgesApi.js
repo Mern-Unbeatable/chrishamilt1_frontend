@@ -1,12 +1,20 @@
 import { AUTH_CONFIG } from '@/auth/authConfig'
 import { apiRequest } from '@/auth/apiClient'
 import { getAccessToken } from '@/auth/authService'
-import { getBadgeOption, resolveBadgeDisplay } from '@/data/badgesData'
+import { BADGE_OPTIONS } from '@/data/badgesData'
 
 const STORAGE_KEY = 'tradetrust_tradesman_badges'
 
 function isBadgesApiEnabled() {
   return Boolean(AUTH_CONFIG.apiBaseUrl) && !AUTH_CONFIG.useDemoAuth
+}
+
+function resolveImageUrl(image) {
+  if (!image) return ''
+  if (/^(https?:|blob:|data:)/i.test(image)) return image
+  const base = AUTH_CONFIG.apiBaseUrl.replace(/\/$/, '')
+  const path = image.startsWith('/') ? image : `/${image}`
+  return `${base}${path}`
 }
 
 function readLocalBadges() {
@@ -30,18 +38,21 @@ function writeLocalBadges(badges) {
 
 function normalizeBadge(item) {
   if (!item) return null
-  const badgeId = item.badgeId || item.badge_id || item.id
-  if (!getBadgeOption(badgeId)) return null
+  const id = String(item.id || item.badgeId || item.badge_id || '')
+  const name = String(item.name || item.title || '').trim()
+  const image = resolveImageUrl(item.image || item.imageUrl || item.url || item.src || '')
+  if (!id || !name) return null
 
   return {
-    id: String(item.id || `${badgeId}-${item.createdAt || Date.now()}`),
-    badgeId,
-    registrationNumber: item.registrationNumber || item.registration_number || '',
+    id,
+    badgeId: id,
+    name,
+    image,
     createdAt: item.createdAt || item.created_at || new Date().toISOString(),
   }
 }
 
-function normalizeBadgeList(payload) {
+function extractList(payload) {
   const raw =
     payload?.data?.badges ||
     payload?.data?.items ||
@@ -50,70 +61,95 @@ function normalizeBadgeList(payload) {
     payload?.items ||
     payload
 
-  const list = Array.isArray(raw) ? raw : []
-  return list.map(normalizeBadge).filter(Boolean)
+  return Array.isArray(raw) ? raw.map(normalizeBadge).filter(Boolean) : []
 }
 
-export async function fetchTradesmanBadges({ forSelf = true } = {}) {
+/** Public catalog — GET /api/badges */
+export async function fetchBadgeCatalog() {
+  if (!isBadgesApiEnabled()) {
+    return BADGE_OPTIONS.map((item) => ({
+      id: item.id,
+      badgeId: item.id,
+      name: item.name,
+      image: item.image,
+    }))
+  }
+
+  const payload = await apiRequest('/api/badges', {
+    token: getAccessToken() || undefined,
+  })
+  return extractList(payload)
+}
+
+/** Selected profile badges — GET /api/tradesman/badges */
+export async function fetchTradesmanBadges() {
   if (!isBadgesApiEnabled()) {
     return readLocalBadges().map(normalizeBadge).filter(Boolean)
   }
 
-  try {
-    const path = forSelf ? '/api/tradesman/badges' : '/api/tradesman/badges'
-    const payload = await apiRequest(path, { token: getAccessToken() })
-    return normalizeBadgeList(payload)
-  } catch (error) {
-    if (error?.status === 404) {
-      return readLocalBadges().map(normalizeBadge).filter(Boolean)
-    }
-    throw error
-  }
+  const payload = await apiRequest('/api/tradesman/badges', {
+    token: getAccessToken(),
+  })
+  return extractList(payload)
 }
 
-export async function saveTradesmanBadges(badgeIds = [], registrationById = {}) {
-  const uniqueIds = [...new Set(badgeIds.filter(Boolean))]
-  const nextBadges = uniqueIds
-    .map((badgeId) => {
-      if (!getBadgeOption(badgeId)) return null
-      return {
-        id: badgeId,
-        badgeId,
-        registrationNumber: registrationById[badgeId]?.trim?.() || '',
-        createdAt: new Date().toISOString(),
-      }
-    })
-    .filter(Boolean)
+async function addTradesmanBadges(badgeIds) {
+  const payload = await apiRequest('/api/tradesman/badges', {
+    method: 'POST',
+    body: { badgeIds },
+    token: getAccessToken(),
+  })
+  return extractList(payload)
+}
+
+async function removeTradesmanBadge(badgeId) {
+  const payload = await apiRequest(`/api/tradesman/badges/${encodeURIComponent(badgeId)}`, {
+    method: 'DELETE',
+    token: getAccessToken(),
+  })
+  return extractList(payload)
+}
+
+/**
+ * Sync profile to `nextIds`:
+ * POST /api/tradesman/badges { badgeIds } for newly selected
+ * DELETE /api/tradesman/badges/:id for removed
+ */
+export async function saveTradesmanBadges(badgeIds = []) {
+  const nextIds = [...new Set(badgeIds.filter(Boolean).map(String))]
 
   if (!isBadgesApiEnabled()) {
+    const nextBadges = nextIds
+      .map((id) => {
+        const option = BADGE_OPTIONS.find((item) => item.id === id)
+        if (!option) return null
+        return {
+          id: option.id,
+          badgeId: option.id,
+          name: option.name,
+          image: option.image,
+          createdAt: new Date().toISOString(),
+        }
+      })
+      .filter(Boolean)
     writeLocalBadges(nextBadges)
     return nextBadges
   }
 
-  try {
-    const payload = await apiRequest('/api/tradesman/badges', {
-      method: 'PUT',
-      body: {
-        badges: nextBadges.map((item) => ({
-          badgeId: item.badgeId,
-          registrationNumber: item.registrationNumber || undefined,
-        })),
-      },
-      token: getAccessToken(),
-    })
-    const saved = normalizeBadgeList(payload)
-    if (saved.length) return saved
-    writeLocalBadges(nextBadges)
-    return nextBadges
-  } catch (error) {
-    if (error?.status === 404) {
-      writeLocalBadges(nextBadges)
-      return nextBadges
-    }
-    throw error
+  const current = await fetchTradesmanBadges()
+  const currentIds = current.map((item) => item.badgeId)
+  const toAdd = nextIds.filter((id) => !currentIds.includes(id))
+  const toRemove = currentIds.filter((id) => !nextIds.includes(id))
+
+  if (toAdd.length) {
+    await addTradesmanBadges(toAdd)
   }
+
+  await Promise.all(toRemove.map((id) => removeTradesmanBadge(id)))
+
+  return fetchTradesmanBadges()
 }
 
 export function mapBadgesForDisplay(badges = []) {
-  return badges.map(resolveBadgeDisplay).filter(Boolean)
+  return badges.map((badge) => normalizeBadge(badge)).filter(Boolean)
 }
