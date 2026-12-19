@@ -19,7 +19,7 @@ export default function AboutPurpose() {
             Our Purpose &amp; Ambition
           </h2>
           <p className="mt-4 text-base leading-7 text-[#64748B] sm:text-lg">
-            Guiding how we empower UK homeowners and trade professionals every single day.
+            Guiding how we empower UK homeowners and trade Professionals every single day.
           </p>
         </div>
 
