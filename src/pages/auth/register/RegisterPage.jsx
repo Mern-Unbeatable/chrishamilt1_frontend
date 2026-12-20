@@ -15,7 +15,11 @@ const INITIAL_FORM = {
   fullName: '',
   email: '',
   phone: '',
-  address: '',
+  houseNumber: '',
+  streetName: '',
+  city: '',
+  county: '',
+  postcode: '',
   password: '',
 }
 
@@ -50,7 +54,11 @@ export default function RegisterPage() {
         fullName: form.fullName,
         email: form.email,
         phoneNumber: form.phone,
-        address: form.address,
+        houseNumber: form.houseNumber,
+        streetName: form.streetName,
+        city: form.city,
+        county: form.county,
+        postcode: form.postcode,
         password: form.password,
         role,
       })
@@ -144,17 +152,83 @@ export default function RegisterPage() {
               />
             </div>
 
+            <div className="grid grid-cols-2 gap-4">
+              <div className="space-y-2">
+                <label htmlFor="houseNumber" className="block text-sm font-medium text-[#374151]">
+                  Flat / House no
+                </label>
+                <input
+                  id="houseNumber"
+                  type="text"
+                  autoComplete="address-line1"
+                  value={form.houseNumber}
+                  onChange={setField('houseNumber')}
+                  placeholder="Enter your flat / house no"
+                  required
+                  className={INPUT_CLASS}
+                />
+              </div>
+
+              <div className="space-y-2">
+                <label htmlFor="postcode" className="block text-sm font-medium text-[#374151]">
+                  Postcode
+                </label>
+                <input
+                  id="postcode"
+                  type="text"
+                  autoComplete="postal-code"
+                  value={form.postcode}
+                  onChange={setField('postcode')}
+                  placeholder="Enter your postcode"
+                  required
+                  className={INPUT_CLASS}
+                />
+              </div>
+            </div>
+
             <div className="space-y-2">
-              <label htmlFor="address" className="block text-sm font-medium text-[#374151]">
-                Address
+              <label htmlFor="streetName" className="block text-sm font-medium text-[#374151]">
+                Street name
               </label>
               <input
-                id="address"
+                id="streetName"
                 type="text"
-                autoComplete="street-address"
-                value={form.address}
-                onChange={setField('address')}
-                placeholder="Enter your address"
+                autoComplete="address-line2"
+                value={form.streetName}
+                onChange={setField('streetName')}
+                placeholder="Enter your street name"
+                required
+                className={INPUT_CLASS}
+              />
+            </div>
+
+            <div className="space-y-2">
+              <label htmlFor="city" className="block text-sm font-medium text-[#374151]">
+                City
+              </label>
+              <input
+                id="city"
+                type="text"
+                autoComplete="address-level2"
+                value={form.city}
+                onChange={setField('city')}
+                placeholder="Enter your city"
+                required
+                className={INPUT_CLASS}
+              />
+            </div>
+
+            <div className="space-y-2">
+              <label htmlFor="county" className="block text-sm font-medium text-[#374151]">
+                County
+              </label>
+              <input
+                id="county"
+                type="text"
+                autoComplete="address-level1"
+                value={form.county}
+                onChange={setField('county')}
+                placeholder="Enter your county"
                 required
                 className={INPUT_CLASS}
               />
@@ -173,7 +247,7 @@ export default function RegisterPage() {
                   onChange={setField('password')}
                   placeholder="Write a strong password"
                   required
-                  minLength={6}
+                  minLength={8}
                   className={`${INPUT_CLASS} pr-11`}
                 />
                 <button
@@ -202,10 +276,7 @@ export default function RegisterPage() {
 
           <p className="mt-8 text-center text-sm text-[#64748B]">
             Already have an account?{' '}
-            <Link
-              to="/auth/login"
-              className="font-semibold text-btn-primary hover:underline"
-            >
+            <Link to="/auth/login" className="font-semibold text-btn-primary hover:underline">
               Log In
             </Link>
           </p>

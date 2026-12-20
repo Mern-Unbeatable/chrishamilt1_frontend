@@ -450,9 +450,13 @@ export default function ProfileSettings({
         email: form.email?.trim() ?? '',
         phone: form.phone?.trim() ?? '',
         phoneNumber: form.phone?.trim() ?? '',
-        region: form.region?.trim() || null,
+        houseNumber: form.houseNumber?.trim() || '',
+        streetName: form.streetName?.trim() || '',
+        region: form.county?.trim() || form.region?.trim() || null,
+        county: form.county?.trim() || form.region?.trim() || null,
         city: form.city?.trim() || null,
-        zipCode: form.zipCode?.trim() ?? '',
+        zipCode: form.postcode?.trim() || form.zipCode?.trim() || '',
+        postcode: form.postcode?.trim() || form.zipCode?.trim() || '',
         address: form.address?.trim() ?? '',
       }
 
@@ -584,32 +588,39 @@ export default function ProfileSettings({
         ) : null}
         {cfg.showAddressFields ? (
           <>
-            <Field label="County / region">
-              <SelectInput
-                value={form.region}
-                onChange={setField('region')}
-                options={regionOptions}
+            <Field label="Flat / House no">
+              <TextInput
+                value={form.houseNumber || ''}
+                onChange={setField('houseNumber')}
+                placeholder="e.g. Flat 2 or 14"
+              />
+            </Field>
+            <Field label="Street name">
+              <TextInput
+                value={form.streetName || ''}
+                onChange={setField('streetName')}
+                placeholder="Street name"
               />
             </Field>
             <Field label="City">
-              <SelectInput
+              <TextInput
                 value={form.city}
                 onChange={setField('city')}
-                options={cityOptions}
+                placeholder="City"
+              />
+            </Field>
+            <Field label="County">
+              <TextInput
+                value={form.county || form.region}
+                onChange={setField('county')}
+                placeholder="County"
               />
             </Field>
             <Field label="Postcode">
               <TextInput
-                value={form.zipCode}
-                onChange={setField('zipCode')}
-                placeholder="Postcode"
-              />
-            </Field>
-            <Field label="Address (Flat / House no, Street name)" className="sm:col-span-2">
-              <TextInput
-                value={form.address}
-                onChange={setField('address')}
-                placeholder="Flat / House no, Street name"
+                value={form.postcode || form.zipCode}
+                onChange={setField('postcode')}
+                placeholder="e.g. SW1A 1AA"
               />
             </Field>
           </>
@@ -722,32 +733,39 @@ export default function ProfileSettings({
                   placeholder="+44 7700 900000"
                 />
               </Field>
-              <Field label="County / region">
-                <SelectInput
-                  value={form.region}
-                  onChange={setField('region')}
-                  options={regionOptions}
+              <Field label="Flat / House no">
+                <TextInput
+                  value={form.houseNumber || ''}
+                  onChange={setField('houseNumber')}
+                  placeholder="e.g. Flat 2 or 14"
+                />
+              </Field>
+              <Field label="Street name">
+                <TextInput
+                  value={form.streetName || ''}
+                  onChange={setField('streetName')}
+                  placeholder="Street name"
                 />
               </Field>
               <Field label="City">
-                <SelectInput
+                <TextInput
                   value={form.city}
                   onChange={setField('city')}
-                  options={cityOptions}
+                  placeholder="City"
+                />
+              </Field>
+              <Field label="County">
+                <TextInput
+                  value={form.county || form.region}
+                  onChange={setField('county')}
+                  placeholder="County"
                 />
               </Field>
               <Field label="Postcode">
                 <TextInput
-                  value={form.zipCode}
-                  onChange={setField('zipCode')}
-                  placeholder="Postcode"
-                />
-              </Field>
-              <Field label="Address (Flat / House no, Street name)" className="sm:col-span-2">
-                <TextInput
-                  value={form.address}
-                  onChange={setField('address')}
-                  placeholder="Flat / House no, Street name"
+                  value={form.postcode || form.zipCode}
+                  onChange={setField('postcode')}
+                  placeholder="e.g. SW1A 1AA"
                 />
               </Field>
             </div>
