@@ -1,4 +1,5 @@
 import { getDashboardHome } from '@/auth/demoAuth'
+import { tradesmanNeedsKyc } from '@/auth/kyc'
 import { getTradesmanHomePath } from '@/auth/tradesmanSubscription'
 
 export function resolvePostAuthPath(user, from) {
@@ -7,6 +8,7 @@ export function resolvePostAuthPath(user, from) {
   }
 
   if (user.role === 'tradesman') {
+    if (tradesmanNeedsKyc(user)) return '/auth/verify-identity'
     const fallback = getTradesmanHomePath()
     return from?.startsWith('/tradesman') ? from : fallback
   }

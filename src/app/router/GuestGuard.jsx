@@ -1,6 +1,6 @@
 import { Navigate, Outlet } from 'react-router'
 import { useAuth } from '@/auth/AuthProvider'
-import { getDashboardHome } from '@/auth/authService'
+import { resolvePostAuthPath } from '@/auth/postAuthRedirect'
 
 export default function GuestGuard() {
   const { session } = useAuth()
@@ -9,9 +9,5 @@ export default function GuestGuard() {
     return <Outlet />
   }
 
-  if (session.role === 'user') {
-    return <Navigate to="/" replace />
-  }
-
-  return <Navigate to={getDashboardHome(session.role)} replace />
+  return <Navigate to={resolvePostAuthPath(session)} replace />
 }

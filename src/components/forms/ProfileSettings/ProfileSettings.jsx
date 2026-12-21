@@ -592,7 +592,7 @@ export default function ProfileSettings({
               <TextInput
                 value={form.houseNumber || ''}
                 onChange={setField('houseNumber')}
-                placeholder="e.g. Flat 2 or 14"
+                placeholder=""
               />
             </Field>
             <Field label="Street name">
@@ -620,7 +620,7 @@ export default function ProfileSettings({
               <TextInput
                 value={form.postcode || form.zipCode}
                 onChange={setField('postcode')}
-                placeholder="e.g. SW1A 1AA"
+                placeholder=""
               />
             </Field>
           </>
@@ -737,7 +737,7 @@ export default function ProfileSettings({
                 <TextInput
                   value={form.houseNumber || ''}
                   onChange={setField('houseNumber')}
-                  placeholder="e.g. Flat 2 or 14"
+                  placeholder=""
                 />
               </Field>
               <Field label="Street name">
@@ -765,7 +765,7 @@ export default function ProfileSettings({
                 <TextInput
                   value={form.postcode || form.zipCode}
                   onChange={setField('postcode')}
-                  placeholder="e.g. SW1A 1AA"
+                  placeholder=""
                 />
               </Field>
             </div>

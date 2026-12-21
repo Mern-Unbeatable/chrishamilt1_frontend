@@ -1,5 +1,5 @@
 import { createContext, useCallback, useContext, useMemo, useState } from 'react'
-import { getRememberMePreference } from '@/auth/authStorage'
+import { getRememberMePreference, persistSession } from '@/auth/authStorage'
 import { getSession, login as loginRequest, logout as logoutRequest, register as registerRequest } from '@/auth/authService'
 
 const AuthContext = createContext(null)
@@ -36,6 +36,15 @@ export function AuthProvider({ children }) {
     setSession(getSession())
   }, [])
 
+  const updateSession = useCallback((patch) => {
+    setSession((current) => {
+      if (!current) return current
+      const next = { ...current, ...patch }
+      persistSession(next, getRememberMePreference())
+      return next
+    })
+  }, [])
+
   const value = useMemo(
     () => ({
       session,
@@ -47,8 +56,9 @@ export function AuthProvider({ children }) {
       register,
       logout,
       refreshSession,
+      updateSession,
     }),
-    [session, login, register, logout, refreshSession],
+    [session, login, register, logout, refreshSession, updateSession],
   )
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>

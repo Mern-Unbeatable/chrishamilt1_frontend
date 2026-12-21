@@ -23,6 +23,7 @@ import LoginPage from '@/pages/auth/login/LoginPage'
 import RegisterPage from '@/pages/auth/register/RegisterPage'
 import SignUpPage from '@/pages/auth/signup/SignUpPage'
 import ForgotPasswordPage from '@/pages/auth/forgot-password/ForgotPasswordPage'
+import VerifyIdentityPage from '@/pages/auth/verify-identity/VerifyIdentityPage'
 import TradesmanDashboardPage from '@/pages/tradesman/dashboard/TradesmanDashboardPage'
 import TradesmanBrowseJobsPage from '@/pages/tradesman/browse-jobs/TradesmanBrowseJobsPage'
 import TradesmanBrowseJobDetailsPage from '@/pages/tradesman/browse-jobs/TradesmanBrowseJobDetailsPage'
@@ -111,6 +112,15 @@ export const router = createBrowserRouter([
           { path: 'signup', element: <SignUpPage /> },
           { path: 'register', element: <RegisterPage /> },
           { path: 'forgot-password', element: <ForgotPasswordPage /> },
+        ],
+      },
+      {
+        element: <AuthGuard />,
+        children: [
+          {
+            element: <RoleGuard allowedRoles={['tradesman']} />,
+            children: [{ path: 'verify-identity', element: <VerifyIdentityPage /> }],
+          },
         ],
       },
     ],

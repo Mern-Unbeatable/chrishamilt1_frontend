@@ -54,6 +54,8 @@ export function mapApiResponseToSession(data, rememberMe) {
       email,
       avatarUrl: user?.profileImage ?? user?.avatarUrl ?? null,
       profileImage: user?.profileImage ?? null,
+      kycStatus: user?.kycStatus ?? null,
+      isVerified: Boolean(user?.isVerified),
     },
     rememberMe,
     {
